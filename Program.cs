@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using razor_simple_app.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,8 +6,25 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddDbContext<MyDbContext>();
+// builder.Services.AddDbContext<MyDbContext>(options =>
+// options.UseInMemoryDatabase("MyInMemoryDatabase"));
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
+    db.Database.EnsureDeleted();
+    db.Database.EnsureCreated();
+    db.People.Add(new Person { Name = "Eric Seed", Age = 23 });
+    db.SaveChanges();
+
+    // if (!db.People.Any())
+    // {
+    //     db.People.Add(new Person { Id = 2, Name = "Eric Seed", Age = 23 });
+    //     db.SaveChanges();
+    // }
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
